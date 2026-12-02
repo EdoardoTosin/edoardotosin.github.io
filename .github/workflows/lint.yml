@@ -1,0 +1,52 @@
+name: Lint
+
+on:
+  pull_request:
+    branches: ['main']
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configure Bundler
+        run: |
+          echo "BUNDLE_FORCE_RUBY_PLATFORM=true" >> "$GITHUB_ENV"
+          echo "BUNDLE_FROZEN=true" >> "$GITHUB_ENV"
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Run Node.js tests
+        run: npm run test:node
+
+      - name: Run Ruby tests
+        run: npm run test:ruby
+
+      - name: Audit dependencies
+        run: npm run audit:deps

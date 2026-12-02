@@ -9,48 +9,13 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+permissions: {}
+
 jobs:
   lint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
     permissions:
       contents: read
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Configure Bundler
-        run: |
-          echo "BUNDLE_FORCE_RUBY_PLATFORM=true" >> "$GITHUB_ENV"
-          echo "BUNDLE_FROZEN=true" >> "$GITHUB_ENV"
-
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '4.0'
-          bundler-cache: true
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 'lts/*'
-          cache: npm
-
-      - name: Install Node dependencies
-        run: npm ci
-
-      - name: Check formatting
-        run: npm run format:check
-
-      - name: Run Node.js tests
-        run: npm run test:node
-
-      - name: Run Ruby tests
-        run: npm run test:ruby
-
-      - name: Audit dependencies
-        run: npm run audit:deps
+    uses: ./.github/workflows/lint.yml
 
   build:
     runs-on: ubuntu-latest
@@ -63,6 +28,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Configure Bundler
         run: |
@@ -88,17 +55,7 @@ jobs:
         run: npm run assets:sync
 
       - name: Verify vendor assets are committed
-        shell: bash
-        run: |
-          git diff --exit-code -- assets/js/
-
-          untracked_files="$(git ls-files --others --exclude-standard -- assets/js/)"
-
-          if [[ -n "$untracked_files" ]]; then
-            echo "::error::Untracked vendor assets detected. Run npm run assets:sync and commit the generated files."
-            printf '%s\n' "$untracked_files"
-            exit 1
-          fi
+        run: npm run assets:verify
 
       - name: Setup Pages
         id: pages

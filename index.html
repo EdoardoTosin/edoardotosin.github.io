@@ -107,8 +107,7 @@ description: "Posts covering software development, security research, Linux, ope
     {%- if _pin_src == 'collection' and site.pinned -%}
       {%- assign pinned = site.pinned | slice: 0, pl -%}
     {%- else -%}
-      {%- assign all_pinned = site.posts | where: 'pinned', true -%}
-      {%- assign pinned = all_pinned | slice: 0, pl -%}
+      {%- assign pinned = site.posts | where: 'pinned', true | slice: 0, pl -%}
     {%- endif -%}
     {%- assign pinned_urls = pinned | map: 'url' -%}
 
@@ -169,6 +168,7 @@ description: "Posts covering software development, security research, Linux, ope
       {%- endunless -%}
     {%- endif -%}
   {%- endfor -%}
+
   {%- assign _scored_topics = '' | split: '' -%}
   {%- for _tp in _all_topic_names -%}
     {%- assign _tp_posts = site.posts | where: 'topic', _tp -%}
@@ -177,6 +177,7 @@ description: "Posts covering software development, security research, Linux, ope
     {%- assign _entry = _score | append: '~' | append: _tp -%}
     {%- assign _scored_topics = _scored_topics | push: _entry -%}
   {%- endfor -%}
+
   {%- assign _sorted_scored = _scored_topics | sort | reverse -%}
   {%- assign cluster_topics = '' | split: '' -%}
   {%- for _s in _sorted_scored limit: 4 -%}
@@ -185,6 +186,7 @@ description: "Posts covering software development, security research, Linux, ope
       {%- assign cluster_topics = cluster_topics | push: _tp_name -%}
     {%- endif -%}
   {%- endfor -%}
+
   {%- if cluster_topics.size > 0 -%}
     <section class="section topic-clusters-section" aria-labelledby="topics-heading">
       <div class="container">
@@ -235,8 +237,7 @@ description: "Posts covering software development, security research, Linux, ope
 {%- if _vid_src == 'collection' and site.videos -%}
   {%- assign video_posts = site.videos | slice: 0, vl -%}
 {%- else -%}
-  {%- assign all_video_posts = site.posts | where: 'video', true -%}
-  {%- assign video_posts = all_video_posts | slice: 0, vl -%}
+  {%- assign video_posts = site.posts | where: 'video', true | slice: 0, vl -%}
 {%- endif -%}
 
 {%- assign bl = hp.gallery_limit | default: 5 | plus: 0 -%}
@@ -244,8 +245,7 @@ description: "Posts covering software development, security research, Linux, ope
 {%- if _gal_src == 'collection' and site.gallery -%}
   {%- assign gallery_posts = site.gallery | slice: 0, bl -%}
 {%- else -%}
-  {%- assign all_gallery_posts = site.posts | where: 'gallery', true -%}
-  {%- assign gallery_posts = all_gallery_posts | slice: 0, bl -%}
+  {%- assign gallery_posts = site.posts | where: 'gallery', true | slice: 0, bl -%}
 {%- endif -%}
 
 {%- if hp.merge_media_section != false -%}

@@ -3,7 +3,7 @@ Hash: SHA512
 
 Contact: mailto:edoardotosindev@proton.me
 Expires: 2026-12-31T22:59:59.000Z
-Encryption: https://edoardotosin.com/.well-known/security-signing-key.asc
+Encryption: https://keys.edoardotosin.com/email.asc
 Preferred-Languages: en, it
 Canonical: https://edoardotosin.com/.well-known/security.txt
 Policy: https://edoardotosin.com/security-policy
@@ -13,9 +13,9 @@ Policy: https://edoardotosin.com/security-policy
 # researchers can be credited in a hall of fame upon request.
 -----BEGIN PGP SIGNATURE-----
 
-iKwEARYKAFQWIQQcAFgtUSENyBUWbWfS2meNuZ3HhwUCavowRRsUgAAAAAAEAA5t
+iKwEARYKAFQWIQQcAFgtUSENyBUWbWfS2meNuZ3HhwUCayQdpRsUgAAAAAAEAA5t
 YW51MiwyLjUrMS4xMiwyLDEaHGVkb2FyZG90b3NpbmRldkBwcm90b24ubWUACgkQ
-0tpnjbmdx4eASQD/WCbRcatxxJMs8TEaVzRR03cef1QcAEWSjXTku+JHBtQBAMrU
-zDwjaPkEFpts22rya/VJZRSTTRMiLE0VSeC+hM8O
-=LRL2
+0tpnjbmdx4caTwD+KYBofWDH4BUjDRxJrVAIh34ooVGGXMSxaNwRkqXh1pkA/3UB
+LnV+j4YkuqP2ud6iJ3U1Ugrh/JWtUZoKZ4RgJSIM
+=BCMp
 -----END PGP SIGNATURE-----

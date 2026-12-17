@@ -223,11 +223,11 @@ Required fields: `title`, `issuer`, `date`, `description`. `url` and `images` ar
 crypto_keys:
   pgp_key_id: '0xABCD1234'
   pgp_fingerprint: '...'
-  pgp_keyserver: 'https://keys.openpgp.org/search?q=...'
+  pgp_public_key_url: 'https://keys.openpgp.org/search?q=...'
 
   gpg_key_id: '0xEFGH5678'
   gpg_fingerprint: '...'
-  gpg_keyserver: 'https://keys.openpgp.org/search?q=...'
+  gpg_public_key_url: 'https://keys.openpgp.org/search?q=...'
 ```
 
 Shown on the `/contact/` page, and the PGP keyserver link is shown on `/security-policy/`. Remove the block entirely to hide both.

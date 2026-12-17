@@ -191,11 +191,11 @@ permalink: /contact/
                           {%- include fingerprint.html value=site.crypto_keys.pgp_fingerprint -%}
                         </code>
                       </div>
-                      {%- if site.crypto_keys.pgp_keyserver and site.crypto_keys.pgp_keyserver != '' -%}
+                      {%- if site.crypto_keys.pgp_public_key_url and site.crypto_keys.pgp_public_key_url != '' -%}
                         <div class="key-block__row">
                           <span class="key-block__label">Keyserver</span>
                           <a
-                            href="{{ site.crypto_keys.pgp_keyserver | escape }}"
+                            href="{{ site.crypto_keys.pgp_public_key_url | escape }}"
                             class="contact-link key-block__value"
                             rel="noopener noreferrer"
                             target="_blank"
@@ -244,11 +244,11 @@ permalink: /contact/
                           {%- include fingerprint.html value=site.crypto_keys.gpg_fingerprint -%}
                         </code>
                       </div>
-                      {%- if site.crypto_keys.gpg_keyserver and site.crypto_keys.gpg_keyserver != '' -%}
+                      {%- if site.crypto_keys.gpg_public_key_url and site.crypto_keys.gpg_public_key_url != '' -%}
                         <div class="key-block__row">
                           <span class="key-block__label">Keyserver</span>
                           <a
-                            href="{{ site.crypto_keys.gpg_keyserver | escape }}"
+                            href="{{ site.crypto_keys.gpg_public_key_url | escape }}"
                             class="contact-link key-block__value"
                             rel="noopener noreferrer"
                             target="_blank"

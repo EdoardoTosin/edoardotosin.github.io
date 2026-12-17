@@ -24,3 +24,6 @@ group :test do
   gem 'minitest'
   gem 'rake'
 end
+
+# Work around Liquid 4's undeclared BigDecimal dependency
+gem 'bigdecimal'

@@ -154,7 +154,7 @@ permalink: /contact/
             <p class="contact-section__desc">Use these keys to send encrypted email or verify my signed Git commits.</p>
 
             <div class="contact-list">
-              {%- if site.crypto_keys.pgp_fingerprint and site.crypto_keys.pgp_fingerprint != '' -%}
+              {%- if site.crypto_keys.email.fingerprint and site.crypto_keys.email.fingerprint != '' -%}
                 <div class="contact-item contact-item--key">
                   <div class="contact-item__header">
                     <div class="contact-item__icon" aria-hidden="true">
@@ -183,19 +183,19 @@ permalink: /contact/
                     <div class="key-block">
                       <div class="key-block__row">
                         <span class="key-block__label">Key ID</span>
-                        <code class="key-block__value key-code">{{ site.crypto_keys.pgp_key_id }}</code>
+                        <code class="key-block__value key-code">{{ site.crypto_keys.email.key_id }}</code>
                       </div>
                       <div class="key-block__row">
                         <span class="key-block__label">Fingerprint</span>
                         <code class="key-block__value key-code key-code--fingerprint">
-                          {%- include fingerprint.html value=site.crypto_keys.pgp_fingerprint -%}
+                          {%- include fingerprint.html value=site.crypto_keys.email.fingerprint -%}
                         </code>
                       </div>
-                      {%- if site.crypto_keys.pgp_public_key_url and site.crypto_keys.pgp_public_key_url != '' -%}
+                      {%- if site.crypto_keys.email.public_key_url and site.crypto_keys.email.public_key_url != '' -%}
                         <div class="key-block__row">
                           <span class="key-block__label">Public key</span>
                           <a
-                            href="{{ site.crypto_keys.pgp_public_key_url | escape }}"
+                            href="{{ site.crypto_keys.email.public_key_url | escape }}"
                             class="contact-link key-block__value"
                             rel="noopener noreferrer"
                             target="_blank"
@@ -208,7 +208,7 @@ permalink: /contact/
                 </div>
               {%- endif -%}
 
-              {%- if site.crypto_keys.gpg_fingerprint and site.crypto_keys.gpg_fingerprint != '' -%}
+              {%- if site.crypto_keys.git.fingerprint and site.crypto_keys.git.fingerprint != '' -%}
                 <div class="contact-item contact-item--key">
                   <div class="contact-item__header">
                     <div class="contact-item__icon" aria-hidden="true">
@@ -236,19 +236,19 @@ permalink: /contact/
                     <div class="key-block">
                       <div class="key-block__row">
                         <span class="key-block__label">Key ID</span>
-                        <code class="key-block__value key-code">{{ site.crypto_keys.gpg_key_id }}</code>
+                        <code class="key-block__value key-code">{{ site.crypto_keys.git.key_id }}</code>
                       </div>
                       <div class="key-block__row">
                         <span class="key-block__label">Fingerprint</span>
                         <code class="key-block__value key-code key-code--fingerprint">
-                          {%- include fingerprint.html value=site.crypto_keys.gpg_fingerprint -%}
+                          {%- include fingerprint.html value=site.crypto_keys.git.fingerprint -%}
                         </code>
                       </div>
-                      {%- if site.crypto_keys.gpg_public_key_url and site.crypto_keys.gpg_public_key_url != '' -%}
+                      {%- if site.crypto_keys.git.public_key_url and site.crypto_keys.git.public_key_url != '' -%}
                         <div class="key-block__row">
                           <span class="key-block__label">Public key</span>
                           <a
-                            href="{{ site.crypto_keys.gpg_public_key_url | escape }}"
+                            href="{{ site.crypto_keys.git.public_key_url | escape }}"
                             class="contact-link key-block__value"
                             rel="noopener noreferrer"
                             target="_blank"

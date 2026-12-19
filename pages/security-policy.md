@@ -94,8 +94,8 @@ I appreciate security researchers who help identify and report vulnerabilities r
 
 - **Email Disclosure**: Send security reports to [{{ site.author.email }}](mailto:{{ site.author.email }})
   - Use **"Security Vulnerability Report"** in the subject line
-    {% if site.crypto_keys and site.crypto_keys.pgp_public_key_url and site.crypto_keys.pgp_public_key_url != '' %}
-  - Encrypt sensitive reports using my [OpenPGP public key]({{ site.crypto_keys.pgp_public_key_url }})
+    {% if site.crypto_keys and site.crypto_keys.email.public_key_url and site.crypto_keys.email.public_key_url != '' %}
+  - Encrypt sensitive reports using my [OpenPGP public key]({{ site.crypto_keys.email.public_key_url }})
     {% endif %}
 
 {% endif %}

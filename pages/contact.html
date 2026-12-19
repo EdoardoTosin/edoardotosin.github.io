@@ -175,8 +175,8 @@ permalink: /contact/
                       </svg>
                     </div>
                     <div class="contact-item__label">
-                      PGP Key
-                      <span class="contact-item__label-note"> · email signing</span>
+                      Email Encryption Key
+                      <span class="contact-item__label-note"> · OpenPGP</span>
                     </div>
                   </div>
                   <div class="contact-item__value" style="width:100%">
@@ -193,13 +193,13 @@ permalink: /contact/
                       </div>
                       {%- if site.crypto_keys.pgp_public_key_url and site.crypto_keys.pgp_public_key_url != '' -%}
                         <div class="key-block__row">
-                          <span class="key-block__label">Keyserver</span>
+                          <span class="key-block__label">Public key</span>
                           <a
                             href="{{ site.crypto_keys.pgp_public_key_url | escape }}"
                             class="contact-link key-block__value"
                             rel="noopener noreferrer"
                             target="_blank"
-                            >Fetch public key</a
+                            >Download public key</a
                           >
                         </div>
                       {%- endif -%}
@@ -228,8 +228,8 @@ permalink: /contact/
                       </svg>
                     </div>
                     <div class="contact-item__label">
-                      GPG Key
-                      <span class="contact-item__label-note"> · Git commit signing</span>
+                      Git Signing Key
+                      <span class="contact-item__label-note"> · OpenPGP</span>
                     </div>
                   </div>
                   <div class="contact-item__value" style="width:100%">
@@ -246,13 +246,13 @@ permalink: /contact/
                       </div>
                       {%- if site.crypto_keys.gpg_public_key_url and site.crypto_keys.gpg_public_key_url != '' -%}
                         <div class="key-block__row">
-                          <span class="key-block__label">Keyserver</span>
+                          <span class="key-block__label">Public key</span>
                           <a
                             href="{{ site.crypto_keys.gpg_public_key_url | escape }}"
                             class="contact-link key-block__value"
                             rel="noopener noreferrer"
                             target="_blank"
-                            >Fetch public key</a
+                            >Download public key</a
                           >
                         </div>
                       {%- endif -%}

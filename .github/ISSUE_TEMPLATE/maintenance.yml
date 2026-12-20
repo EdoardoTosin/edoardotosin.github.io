@@ -1,0 +1,40 @@
+name: Maintenance
+description: Dependencies, build, CI, or deployment.
+labels:
+  - maintenance
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Jekyll / Bundler
+        - Ruby / Rake
+        - Node.js / npm
+        - Jest / Prettier
+        - Vendor assets
+        - Asset minification
+        - Accessibility audit
+        - Dependency audit
+        - Pull request checks
+        - GitHub Pages deployment
+        - Custom domain / DNS
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What needs attention?
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: |
+        Include relevant versions, command output,
+        workflow runs, or documentation links.

@@ -1,0 +1,24 @@
+name: Content correction
+description: Incorrect, outdated, or missing content.
+labels:
+  - content
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page or post URL
+      placeholder: https://example.com/
+    validations:
+      required: true
+
+  - type: textarea
+    id: issue
+    attributes:
+      label: What needs correcting?
+    validations:
+      required: true
+
+  - type: textarea
+    id: correction
+    attributes:
+      label: Suggested correction

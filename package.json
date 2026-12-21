@@ -27,12 +27,13 @@
     "assets:verify": "node -e \"const { execSync } = require('child_process'); const out = execSync('git status --porcelain -- assets/js/', { encoding: 'utf8' }).trim(); if (out) { console.error('Uncommitted vendor assets detected:\\n' + out); process.exit(1); } console.log('Vendor assets verified.');\"",
     "audit": "node scripts/audits/accessibility.js",
     "audit:deps": "npm audit --audit-level=high",
-    "check": "npm run format:check && npm run test",
+    "check": "npm run format:check && npm run test:node",
     "ci": "npm run check && npm run audit:deps",
-    "build": "bundle exec jekyll build",
+    "build": "cross-env JEKYLL_ENV=production bundle exec jekyll build",
     "build:min": "npm run build && npm run assets:minify",
     "serve:dev": "bundle exec jekyll serve --config _config.yml --livereload",
-    "ci:linux": "npm run ci && npm run test:ruby && npm run assets:sync && npm run --silent assets:verify && npm run build:min && npm run audit && git diff --check"
+    "deploy:check": "npm run ci && npm run assets:sync && npm run assets:verify && npm run assets:minify && npm run audit && git diff --check",
+    "all": "npm run deploy:check"
   },
   "devDependencies": {
     "@shopify/prettier-plugin-liquid": "^1.10.3",

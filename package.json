@@ -24,6 +24,7 @@
     "test:ruby": "bundle exec rake test",
     "assets:sync": "node scripts/assets/sync-vendor.js",
     "assets:minify": "node scripts/assets/minify.js",
+    "assets:verify": "node -e \"const { execSync } = require('child_process'); const out = execSync('git status --porcelain -- assets/js/', { encoding: 'utf8' }).trim(); if (out) { console.error('Uncommitted vendor assets detected:\\n' + out); process.exit(1); } console.log('Vendor assets verified.');\"",
     "audit": "node scripts/audits/accessibility.js",
     "audit:deps": "npm audit --audit-level=high",
     "check": "npm run format:check && npm run test",
@@ -31,7 +32,6 @@
     "build": "bundle exec jekyll build",
     "build:min": "npm run build && npm run assets:minify",
     "serve:dev": "bundle exec jekyll serve --config _config.yml --livereload",
-    "assets:verify": "node -e \"const { execSync } = require('child_process'); const out = execSync('git status --porcelain -- assets/js/', { encoding: 'utf8' }).trim(); if (out) { console.error('Uncommitted vendor assets detected:\\n' + out); process.exit(1); } console.log('Vendor assets verified.');\"",
     "ci:linux": "npm run ci && npm run test:ruby && npm run assets:sync && npm run --silent assets:verify && npm run build:min && npm run audit && git diff --check"
   },
   "devDependencies": {

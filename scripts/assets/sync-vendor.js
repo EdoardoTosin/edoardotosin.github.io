@@ -4,24 +4,12 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { ROOT_DIR } = require('../lib/site-dir');
+const { VENDOR_DIR, VENDOR_ASSETS } = require('../lib/vendor-assets');
 
-const ASSETS_DIR = path.join(ROOT_DIR, 'assets', 'js');
-
-const ASSETS = [
-  {
-    source: 'node_modules/mermaid/dist/mermaid.min.js',
-    target: 'mermaid.min.js',
-  },
-  {
-    source: 'node_modules/mathjax/tex-chtml.js',
-    target: 'mathjax-tex-chtml.js',
-  },
-];
-
-async function syncAsset({ source, target }) {
-  const from = path.join(ROOT_DIR, source);
-  const to = path.join(ASSETS_DIR, target);
-  const relativeTarget = path.relative(ROOT_DIR, to);
+async function syncAsset({ source, target }, rootDir = ROOT_DIR) {
+  const from = path.join(rootDir, source);
+  const to = path.join(rootDir, VENDOR_DIR, target);
+  const relativeTarget = `${VENDOR_DIR}/${target}`;
 
   let sourceContents;
 
@@ -60,7 +48,7 @@ async function syncAsset({ source, target }) {
   return status.toLowerCase();
 }
 
-async function main() {
+async function syncAssets(rootDir = ROOT_DIR, assets = VENDOR_ASSETS) {
   const summary = {
     new: 0,
     updated: 0,
@@ -69,8 +57,8 @@ async function main() {
 
   console.log('Synchronizing third-party JavaScript assets...\n');
 
-  for (const asset of ASSETS) {
-    const status = await syncAsset(asset);
+  for (const asset of assets) {
+    const status = await syncAsset(asset, rootDir);
     summary[status]++;
   }
 
@@ -78,11 +66,17 @@ async function main() {
   console.log(`  New:       ${summary.new}`);
   console.log(`  Updated:   ${summary.updated}`);
   console.log(`  Unchanged: ${summary.unchanged}`);
-  console.log(`  Total:     ${ASSETS.length}`);
+  console.log(`  Total:     ${assets.length}`);
+
+  return summary;
 }
 
-main().catch((error) => {
-  console.error('\nAsset synchronization failed:');
-  console.error(error.message);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  syncAssets().catch((error) => {
+    console.error('\nAsset synchronization failed:');
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { syncAsset, syncAssets };

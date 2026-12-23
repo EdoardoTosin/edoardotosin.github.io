@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+assets/js/mermaid.min.js -text
+assets/js/mathjax-tex-chtml.js -text

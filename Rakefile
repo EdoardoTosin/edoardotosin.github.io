@@ -8,3 +8,8 @@ Rake::TestTask.new(:test) do |t|
 end
 
 task default: :test
+
+task :build do
+  ENV['JEKYLL_ENV'] = 'production'
+  ruby Gem.bin_path('jekyll', 'jekyll'), 'build'
+end

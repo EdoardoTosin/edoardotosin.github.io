@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-const yaml = require('js-yaml');
+const fs = require('node:fs');
+const path = require('node:path');
+const { parseYaml } = require('./parse-yaml');
+const { ROOT_DIR } = require('./site-dir');
 
 const FRONT_MATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---/;
 const GLOB_CHARS_RE = /[*?[\]/]/;
@@ -16,7 +17,7 @@ function readPermalink(filePath) {
   const match = raw.match(FRONT_MATTER_RE);
   if (!match) return null;
 
-  const frontMatter = yaml.load(match[1]);
+  const frontMatter = parseYaml(match[1]);
   return frontMatter && typeof frontMatter.permalink === 'string' ? frontMatter.permalink : null;
 }
 
@@ -24,8 +25,8 @@ function loadConfigExcludeDirs(repoRoot) {
   const configPath = path.join(repoRoot, '_config.yml');
   if (!fs.existsSync(configPath)) return new Set();
 
-  const config = yaml.load(fs.readFileSync(configPath, 'utf8'));
-  const exclude = Array.isArray(config.exclude) ? config.exclude : [];
+  const config = parseYaml(fs.readFileSync(configPath, 'utf8'));
+  const exclude = Array.isArray(config?.exclude) ? config.exclude : [];
   return new Set(exclude.filter((entry) => typeof entry === 'string' && !GLOB_CHARS_RE.test(entry)));
 }
 
@@ -47,8 +48,7 @@ function walk(dir, pages, configExcludeDirs) {
   }
 }
 
-function discoverPages() {
-  const repoRoot = path.join(__dirname, '..');
+function discoverPages(repoRoot = ROOT_DIR) {
   const configExcludeDirs = loadConfigExcludeDirs(repoRoot);
   const pages = new Set(['/']);
   walk(repoRoot, pages, configExcludeDirs);

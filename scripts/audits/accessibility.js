@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 'use strict';
 
-const { JSDOM, VirtualConsole } = require('jsdom');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,18 +10,8 @@ const { discoverPages } = require('../lib/discover-pages');
 
 const SITE_DIR = getSiteDir();
 const BASE = 'http://localhost:4000';
-const AXE_SRC = require.resolve('axe-core/axe.min.js');
-const AXE_SOURCE = fs.readFileSync(AXE_SRC, 'utf8');
-
-const PAGES = discoverPages();
-const USE_SITE = fs.existsSync(path.join(SITE_DIR, 'index.html'));
 
 const REQUEST_TIMEOUT = 15_000;
-
-// Suppress jsdom's not-implemented noise while retaining useful diagnostics.
-const virtualConsole = new VirtualConsole().forwardTo(console, {
-  jsdomErrors: ['resource-loading', 'css-parsing', 'unhandled-exception'],
-});
 
 function fetchPage(pageUrl) {
   const url = new URL(pageUrl, BASE);
@@ -63,12 +52,19 @@ function fetchPage(pageUrl) {
   });
 }
 
-function readSitePage(pageUrl) {
-  const pathname = new URL(pageUrl, BASE).pathname;
-  const relativePath = pathname.endsWith('.html') ? pathname.slice(1) : path.join(pathname.slice(1), 'index.html');
+function readSitePage(pageUrl, siteDir = SITE_DIR) {
+  const pathname = decodeURIComponent(new URL(pageUrl, BASE).pathname);
+  let relativePath = pathname.slice(1);
 
-  const filePath = path.resolve(SITE_DIR, relativePath);
-  const relativeTarget = path.relative(SITE_DIR, filePath);
+  if (pathname.endsWith('/')) {
+    relativePath = path.join(relativePath, 'index.html');
+  } else if (!pathname.endsWith('.html')) {
+    // Jekyll writes a slashless permalink as name.html.
+    relativePath = `${relativePath}.html`;
+  }
+
+  const filePath = path.resolve(siteDir, relativePath);
+  const relativeTarget = path.relative(siteDir, filePath);
 
   // Prevent paths from escaping the generated site directory.
   if (relativeTarget === '..' || relativeTarget.startsWith(`..${path.sep}`) || path.isAbsolute(relativeTarget)) {
@@ -86,8 +82,15 @@ function readSitePage(pageUrl) {
   }
 }
 
-async function auditPage(pageUrl) {
-  const html = USE_SITE ? readSitePage(pageUrl) : await fetchPage(pageUrl);
+async function auditPage(pageUrl, { useSite, siteDir = SITE_DIR }) {
+  const { JSDOM, VirtualConsole } = require('jsdom');
+  const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+  const html = useSite ? readSitePage(pageUrl, siteDir) : await fetchPage(pageUrl);
+
+  // Suppress jsdom's not-implemented noise while retaining useful diagnostics.
+  const virtualConsole = new VirtualConsole().forwardTo(console, {
+    jsdomErrors: ['resource-loading', 'css-parsing', 'unhandled-exception'],
+  });
 
   const dom = new JSDOM(html, {
     url: new URL(pageUrl, BASE).href,
@@ -99,7 +102,7 @@ async function auditPage(pageUrl) {
   try {
     const { window } = dom;
 
-    window.eval(AXE_SOURCE);
+    window.eval(axeSource);
 
     return await new Promise((resolve, reject) => {
       window.axe.run(
@@ -148,11 +151,13 @@ function reportViolations(page, violations) {
 }
 
 async function main() {
-  const location = USE_SITE ? `built site: ${path.relative(process.cwd(), SITE_DIR)}` : `live server: ${BASE}`;
+  const pages = discoverPages();
+  const useSite = fs.existsSync(path.join(SITE_DIR, 'index.html'));
+  const location = useSite ? `built site: ${path.relative(process.cwd(), SITE_DIR)}` : `live server: ${BASE}`;
 
   console.log(`Auditing ${location}\n`);
 
-  if (PAGES.length === 0) {
+  if (pages.length === 0) {
     throw new Error('No pages found to audit. Check discoverPages().');
   }
 
@@ -161,11 +166,11 @@ async function main() {
   let pagesWithErrors = 0;
   let totalIncomplete = 0;
 
-  for (const [index, page] of PAGES.entries()) {
+  for (const [index, page] of pages.entries()) {
     if (index > 0) console.log('');
 
     try {
-      const results = await auditPage(page);
+      const results = await auditPage(page, { useSite });
       const { violations, passes, incomplete } = results;
 
       totalIncomplete += incomplete.length;
@@ -191,10 +196,10 @@ async function main() {
     }
   }
 
-  const pagesPassed = PAGES.length - pagesWithViolations - pagesWithErrors;
+  const pagesPassed = pages.length - pagesWithViolations - pagesWithErrors;
 
   console.log('\nAccessibility audit summary:');
-  console.log(`  Pages audited:     ${PAGES.length}`);
+  console.log(`  Pages audited:     ${pages.length}`);
   console.log(`  Pages passed:      ${pagesPassed}`);
   console.log(`  Pages with issues: ${pagesWithViolations}`);
   console.log(`  Pages with errors: ${pagesWithErrors}`);
@@ -206,8 +211,12 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error('\nAccessibility audit failed:');
-  console.error(error.message);
-  process.exitCode = 2;
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error('\nAccessibility audit failed:');
+    console.error(error.message);
+    process.exitCode = 2;
+  });
+}
+
+module.exports = { fetchPage, readSitePage, auditPage };

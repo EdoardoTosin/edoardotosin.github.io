@@ -5,13 +5,10 @@ const esbuild = require('esbuild');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { getSiteDir } = require('../lib/site-dir');
-
-const SITE_DIR = getSiteDir();
-const JS_DIR = path.join(SITE_DIR, 'assets', 'js');
-const CSS_DIR = path.join(SITE_DIR, 'assets', 'css');
+const { VENDOR_ASSETS } = require('../lib/vendor-assets');
 
 // Vendor bundles are already minified.
-const JS_EXCLUDE = new Set(['mermaid.min.js', 'mathjax-tex-chtml.js']);
+const JS_EXCLUDE = new Set(VENDOR_ASSETS.map(({ target }) => target));
 
 // Sass already produces compressed CSS.
 const CSS_EXCLUDE = new Set(['main.css']);
@@ -44,10 +41,17 @@ async function minifyFile(filePath, loader) {
   await fs.writeFile(filePath, code, 'utf8');
 }
 
-async function main() {
+async function minifySite(siteDir = getSiteDir()) {
+  const JS_DIR = path.join(siteDir, 'assets', 'js');
+  const CSS_DIR = path.join(siteDir, 'assets', 'css');
+
   const jsFiles = (await listFiles(JS_DIR, '.js')).filter((file) => !JS_EXCLUDE.has(file));
 
   const cssFiles = (await listFiles(CSS_DIR, '.css')).filter((file) => !CSS_EXCLUDE.has(file));
+
+  if (jsFiles.length + cssFiles.length === 0) {
+    throw new Error('No assets found. Run npm run build first.');
+  }
 
   console.log('Minifying generated website assets...\n');
 
@@ -61,17 +65,23 @@ async function main() {
     console.log(`[MINIFIED] assets/css/${file}`);
   }
 
-  const assetDir = path.relative(process.cwd(), path.join(SITE_DIR, 'assets'));
+  const assetDir = path.relative(process.cwd(), path.join(siteDir, 'assets'));
 
   console.log('\nAsset minification complete:');
   console.log(`  JavaScript: ${jsFiles.length}`);
   console.log(`  CSS:        ${cssFiles.length}`);
   console.log(`  Total:      ${jsFiles.length + cssFiles.length}`);
   console.log(`  Directory:  ${assetDir || '.'}`);
+
+  return { js: jsFiles, css: cssFiles };
 }
 
-main().catch((error) => {
-  console.error('\nAsset minification failed:');
-  console.error(error.message);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  minifySite().catch((error) => {
+    console.error('\nAsset minification failed:');
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { listFiles, minifyFile, minifySite };

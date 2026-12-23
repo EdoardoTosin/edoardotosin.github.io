@@ -4,14 +4,35 @@ require 'cgi'
 
 module TocBuilder
   def self.process(html)
-    parsed     = Nokogiri::HTML(html)
-    content_el = parsed.at_css('.post-content')
-    return html unless content_el
+    parsed    = Nokogiri::HTML(html)
+    items     = build_items(parsed.at_css('.post-content'))
+    changed   = false
+    has_items = false
 
-    headings = content_el.css('h2[id], h3[id], h4[id]')
-    return html if headings.empty?
+    %w[toc-list toc-list-inline].each do |list_id|
+      list = parsed.at_css("##{list_id}")
+      next unless list
+      if !items.empty? && (list.children.empty? || list.text.strip.empty?)
+        list.inner_html = items
+        changed = true
+      end
+      has_items = true if list.at_css('li')
+    end
 
-    items = headings.map do |h|
+    %w[toc-widget toc-widget-inline].each do |widget_id|
+      widget = parsed.at_css("##{widget_id}")
+      next unless widget
+      has_items ? widget.remove_attribute('hidden') : widget.remove
+      changed = true
+    end
+
+    changed ? parsed.to_html : html
+  end
+
+  def self.build_items(content_el)
+    return '' unless content_el
+
+    content_el.css('h2[id], h3[id], h4[id]').map do |h|
       id = h['id'].to_s.strip
       next if id.empty?
       level = h.name[1].to_i
@@ -20,25 +41,6 @@ module TocBuilder
       next if text.empty?
       %(<li class="toc-item toc-item--h#{level}"><a class="toc-link" href="##{id}">#{CGI.escapeHTML(text)}</a></li>)
     end.compact.join("\n")
-
-    return html if items.empty?
-
-    changed = false
-    %w[toc-list toc-list-inline].each do |list_id|
-      list = parsed.at_css("##{list_id}")
-      next unless list
-      next unless list.children.empty? || list.text.strip.empty?
-      list.inner_html = items
-      changed = true
-    end
-
-    %w[toc-widget toc-widget-inline].each do |widget_id|
-      widget = parsed.at_css("##{widget_id}")
-      widget&.remove_attribute('hidden')
-      changed = true if widget
-    end
-
-    changed ? parsed.to_html : html
   end
 end
 

@@ -85,4 +85,35 @@ class TocBuilderTest < Minitest::Test
     assert_operator result.index('#a'), :<, result.index('#b')
     assert_operator result.index('#b'), :<, result.index('#c')
   end
+
+  def test_removes_the_toc_widget_when_no_headings_present
+    html = '<div id="toc-widget" hidden><ol id="toc-list"></ol></div>' \
+           '<div class="post-content"><p>no headings</p></div>'
+    result = TocBuilder.process(html)
+    refute_includes result, 'toc-widget'
+  end
+
+  def test_removes_the_toc_widget_when_no_heading_yields_an_item
+    html = '<div id="toc-widget" hidden><ol id="toc-list"></ol></div>' \
+           '<div class="post-content"><h2 id="a"> </h2></div>'
+    result = TocBuilder.process(html)
+    refute_includes result, 'toc-widget'
+  end
+
+  def test_removes_the_toc_widget_when_no_post_content
+    result = TocBuilder.process('<div id="toc-widget" hidden><ol id="toc-list"></ol></div>')
+    refute_includes result, 'toc-widget'
+  end
+
+  def test_removes_the_toc_widget_when_there_is_no_list_to_fill
+    html = '<div id="toc-widget" hidden></div><div class="post-content"><h2 id="a">A</h2></div>'
+    result = TocBuilder.process(html)
+    refute_includes result, 'toc-widget'
+  end
+
+  def test_unhides_the_toc_widget_when_the_list_already_has_items
+    result = TocBuilder.process('<div id="toc-widget" hidden><ol id="toc-list"><li>existing</li></ol></div>')
+    assert_includes result, 'id="toc-widget"'
+    refute_includes result, 'hidden'
+  end
 end

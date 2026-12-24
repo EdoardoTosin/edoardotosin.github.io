@@ -240,6 +240,8 @@ Defanging applies to the post body only, never front matter, and skips fenced/in
 | Diagram         | ` ```mermaid `           | Auto-detected from content, loads only if used; `mermaid: false`/`true` overrides |
 | Details/summary | `<details><summary>`     | Native HTML collapsible                                                           |
 
+Markdown inside `<details>` renders literally on the built site, unlike GitHub. Add `markdown="1"` to the opening tag to render it. Without it, an HTML tag name such as `<details>` inside the block, even in backticks, is read as a real tag and swallows the rest of the post.
+
 ## Code Blocks
 
 Always declare a language:

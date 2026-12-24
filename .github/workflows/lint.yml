@@ -60,3 +60,16 @@ jobs:
 
       - name: Audit dependencies
         run: npm run audit:deps
+
+      # deploy.yml builds on push, so only pull requests need this.
+      - name: Build with Jekyll
+        if: github.event_name == 'pull_request'
+        run: npm run build
+
+      - name: Minify JavaScript and CSS
+        if: github.event_name == 'pull_request'
+        run: npm run assets:minify
+
+      - name: Run accessibility audit
+        if: github.event_name == 'pull_request'
+        run: npm run audit

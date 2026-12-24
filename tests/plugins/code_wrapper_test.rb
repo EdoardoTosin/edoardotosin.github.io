@@ -74,3 +74,10 @@ class CodeWrapperProcessTest < Minitest::Test
     assert_includes result, '>PYTHON<'
   end
 end
+
+class CodeWrapperKramdownTest < Minitest::Test
+  def test_reads_language_from_kramdown_parent
+    html = '<div class="language-javascript highlighter-rouge"><div class="highlight"><pre><code>x</code></pre></div></div>'
+    assert_includes CodeWrapper.process(html), '<span class="code-block__lang">JS</span>'
+  end
+end

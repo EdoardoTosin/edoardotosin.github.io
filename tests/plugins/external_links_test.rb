@@ -162,3 +162,19 @@ class ExternalLinksLabelPostLinksTest < Minitest::Test
     assert_equal html, ExternalLinks.label_post_links(html)
   end
 end
+
+class ExternalLinksAttributeTest < Minitest::Test
+  def tag(html) = ExternalLinks.tag_external(html, 'me.io')
+
+  def test_tags_link_with_angle_bracket_in_title
+    assert_includes tag('<a title="a > b" href="https://x.org">a</a>'), 'data-ext'
+  end
+
+  def test_ignores_data_href
+    refute_includes tag('<a data-href="https://x.org" href="/local">a</a>'), 'data-ext'
+  end
+
+  def test_compares_hosts_case_insensitively
+    refute_includes tag('<a href="https://ME.io/a">a</a>'), 'data-ext'
+  end
+end

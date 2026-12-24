@@ -6,11 +6,11 @@ require 'uri'
 
 module ExternalLinks
 
-  A_TAG_RE = /<a(\s[^>]+)>/i.freeze
+  A_TAG_RE = /<a(\s(?:"[^"]*"|'[^']*'|[^'">])+)>/i.freeze
 
-  HREF_RE = /\bhref=(?:"(https?:\/\/[^"]+)"|'(https?:\/\/[^']+)')/i.freeze
+  HREF_RE = /(?<![\w-])href=(?:"(https?:\/\/[^"]+)"|'(https?:\/\/[^']+)')/i.freeze
 
-  HREF_PROTO_RE = /\bhref=(?:"(\/\/[^"]+)"|'(\/\/[^']+)')/i.freeze
+  HREF_PROTO_RE = /(?<![\w-])href=(?:"(\/\/[^"]+)"|'(\/\/[^']+)')/i.freeze
 
   def self.site_host(config)
     raw = config['url'].to_s
@@ -42,7 +42,7 @@ module ExternalLinks
 
       link_host = extract_host(href)
       next tag if link_host.nil?
-      next tag if host && link_host == host
+      next tag if host && link_host.casecmp?(host)
       next tag if attrs.match?(/\bdata-ext\b/)
 
       extra  = ' data-ext'

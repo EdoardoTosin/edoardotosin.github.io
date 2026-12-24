@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative 'markdown_code'
+
 WIKILINK_SCAN_RE = /\[\[([^\[\]]+?)\]\]/.freeze
 
 module Backlinks
@@ -27,7 +29,7 @@ Jekyll::Hooks.register :site, :pre_render do |site|
   backlinks = Hash.new { |h, k| h[k] = [] }
 
   all_posts.each do |source|
-    source.content.to_s.scan(WIKILINK_SCAN_RE) do |match|
+    MarkdownCode.strip(source.content).scan(WIKILINK_SCAN_RE) do |match|
       # Embeds render as inert text (obsidian_wikilinks.rb doesn't implement transclusion), so no backlink.
       next if $~.pre_match.end_with?('!')
 

@@ -21,7 +21,7 @@ module CodeWrapper
              '</svg>'.freeze
 
   def self.detect_lang(el)
-    [el, el.at_css('code')].compact.each do |node|
+    [el.parent, el, el.at_css('code')].compact.each do |node|
       node.classes.each do |cls|
         if cls.start_with?('language-')
           name = cls.sub('language-', '')

@@ -9,6 +9,10 @@ module ObsidianWikilinks
   PIPE_PLACEHOLDER = "" # U+E000 (Private Use Area), not an empty string - looks blank but isn't
   RAW_CODE_RE = /(^ {0,3}(?:`{3,}|~{3,})[^\n]*\n.*?\n {0,3}(?:`{3,}|~{3,})[ \t]*$|`[^`\n]+?`)/m.freeze
 
+  TAG_RE = /<\/?[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>/.freeze
+  TAG_OR_LINK_RE = Regexp.union(TAG_RE, WIKILINK_RE).freeze
+  SKIP_RE = /((?<!\[\[)<(?:pre|code|script|style|title|textarea)[\s>].*?<\/(?:pre|code|script|style|title|textarea)>|<!--.*?-->)/m.freeze
+
   module RawEscaper
     # Split on fenced/inline code; only escape wikilink pipes in even-indexed (non-code) segments
     def self.escape(content)
@@ -78,7 +82,7 @@ module ObsidianWikilinks
 
     def self.anchor(heading)
       return nil unless heading
-      heading.strip.downcase.gsub(/[^\p{Alnum}_\s\-]/, '').gsub(/\s+/, '-')
+      heading.strip.downcase.gsub(/[^\p{Alnum}_\s\-]/, '').gsub(/\s/, '-')
     end
   end
 
@@ -90,8 +94,7 @@ module ObsidianWikilinks
     end
 
     def process(html)
-      # Split on <pre>/<code> blocks and HTML comments; replace only in even-indexed segments
-      html.split(/(<pre[\s>].*?<\/pre>|<code[\s>].*?<\/code>|<!--.*?-->)/m).map.with_index do |part, i|
+      html.split(SKIP_RE).map.with_index do |part, i|
         i.even? ? replace_links(part) : part
       end.join
     end
@@ -99,12 +102,14 @@ module ObsidianWikilinks
     private
 
     def replace_links(text)
-      text.gsub(WIKILINK_RE) do
+      text.gsub(TAG_OR_LINK_RE) do
         match = Regexp.last_match
+        # A tag is consumed whole, so wikilinks inside its attributes stay literal.
+        next match[0] if match[1].nil? || match[1].strip.empty?
         # Leave Obsidian embeds (![[target]]) untouched; transclusion isn't implemented.
         next match[0] if match.pre_match.end_with?('!')
 
-        parsed = Parser.parse(match[1])
+        parsed = Parser.parse(CGI.unescapeHTML(match[1]))
         next match[0] if parsed[:page].empty? && parsed[:heading].nil?
 
         if parsed[:page].empty? && parsed[:heading]
@@ -157,8 +162,9 @@ Jekyll::Hooks.register :site, :post_render do |site|
   next if cfg['enabled'] == false
 
   processor = ObsidianWikilinks::Processor.new(site)
+  feed_url = "/#{(site.config.dig('feed', 'path') || 'feed.xml').delete_prefix('/')}"
   site.pages.each do |doc|
-    next unless doc.output_ext == '.html'
+    next unless doc.output_ext == '.html' || doc.url == feed_url
     next unless doc.output.is_a?(String) && doc.output.include?('[[')
 
     doc.output = processor.process(doc.output)

@@ -1,3 +1,5 @@
+require_relative 'markdown_code'
+
 # Automatically sets math: true / mermaid: true when the post content
 # contains the corresponding syntax, so authors don't need to set these
 # flags manually.
@@ -14,10 +16,10 @@ Jekyll::Hooks.register :posts, :pre_render do |post|
   content = post.content.to_s
 
   if post.data['math'].nil?
-    post.data['math'] = content.match?(/\$\$|\\\[|\\\(/)
+    post.data['math'] = MarkdownCode.strip(content).match?(/\$\$|\\\[|\\\(/)
   end
 
   if post.data['mermaid'].nil?
-    post.data['mermaid'] = content.include?('```mermaid')
+    post.data['mermaid'] = MarkdownCode.languages(content).include?('mermaid')
   end
 end
